@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <title>Salford Theatres Audit</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1f3a5f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231f3a5f%22%2F%3E%3Cpath%20d%3D%22M18%2033l9%209%2019-20%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+  :root {
+    --navy: #1f3a5f;
+    --navy-ink: #ffffff;
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --ink: #1b1f24;
+    --muted: #5b6573;
+    --line: #d6dbe2;
+    --focus: #ffb81c;
+    --yes: #1e7a46;
+    --yes-bg: #e3f4ea;
+    --no: #b42318;
+    --no-bg: #fde7e5;
+    --na: #4b5563;
+    --na-bg: #eceff3;
+    --warn-bg: #fff4d6;
+    --warn-ink: #7a4b00;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  .topbar { background: var(--navy); color: var(--navy-ink); }
+  .topbar-inner { max-width: 760px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+  .brand { font-weight: 700; font-size: 18px; letter-spacing: .2px; }
+  .brand-mark {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px;
+    background: rgba(255,255,255,.15); font-weight: 700;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 120px; }
+
+  h1 { font-size: 22px; line-height: 1.25; margin: 4px 0 6px; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+
+  /* Home */
+  .cards { display: grid; gap: 12px; }
+  .card {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; font: inherit; color: inherit;
+  }
+  .card:hover { border-color: var(--navy); }
+  .card .freq { color: var(--muted); font-size: 14px; margin: 2px 0 6px; }
+  .card .sum { margin: 0; font-size: 15px; }
+  .card .go { color: var(--navy); font-weight: 600; font-size: 15px; margin-top: 10px; display: inline-block; }
+
+  /* Form */
+  .back {
+    background: none; border: 0; padding: 6px 0; margin: 0 0 6px; font: inherit; font-size: 15px;
+    color: var(--navy); cursor: pointer; font-weight: 600;
+  }
+  .rules { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: var(--radius); padding: 10px 14px; margin: 0 0 16px; }
+  .rules ul { margin: 0; padding-left: 18px; }
+  .rules li { margin: 2px 0; font-size: 15px; }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 16px; margin: 0 0 14px; }
+  .panel > h2 { padding: 12px 0 4px; }
+  .field { padding: 12px 0; border-bottom: 1px solid #edf0f4; }
+  .field:last-child { border-bottom: 0; }
+  .field label.lbl, .field .lbl { display: block; font-weight: 600; margin: 0 0 6px; }
+  .opt { color: var(--muted); font-weight: 400; font-size: 14px; }
+  .help { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+  input[type=text], input[type=date], input[type=time], input[type=number], select, textarea {
+    width: 100%; font: inherit; color: inherit; background: #fff;
+    border: 1px solid #aab3bf; border-radius: 8px; padding: 10px 12px; min-height: 46px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, .seg input:focus-visible + span {
+    outline: 3px solid var(--focus); outline-offset: 1px;
+  }
+
+  /* Segmented radio buttons */
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg label { position: relative; flex: 1 1 0; min-width: 76px; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .seg span {
+    display: block; text-align: center; padding: 10px 8px; min-height: 46px; line-height: 24px;
+    border: 1px solid #aab3bf; border-radius: 8px; background: #fff; font-weight: 600; user-select: none;
+  }
+  .seg input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .seg input[value="Yes"]:checked + span { background: var(--yes-bg); border-color: var(--yes); color: var(--yes); }
+  .seg input[value="No"]:checked + span { background: var(--no-bg); border-color: var(--no); color: var(--no); }
+  .seg input[value="N/A"]:checked + span { background: var(--na-bg); border-color: var(--na); color: var(--na); }
+
+  .check { display: grid; gap: 8px; }
+  .check .q { font-weight: 500; }
+  @media (min-width: 640px) {
+    .check { grid-template-columns: 1fr 260px; align-items: center; }
+  }
+
+  .alert { border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-weight: 600; font-size: 15px; }
+  .alert-danger { background: var(--no-bg); color: var(--no); border: 1px solid #f3b5ae; }
+  .alert-warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f0d58a; }
+  .err { color: var(--no); font-size: 14px; font-weight: 600; margin-top: 6px; }
+  .field.has-error input, .field.has-error select, .field.has-error textarea, .field.has-error .seg span { border-color: var(--no); }
+  .hidden { display: none !important; }
+
+  /* Sticky submit bar */
+  .submitbar {
+    position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.97);
+    border-top: 1px solid var(--line); padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .submitbar-inner { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .progress { flex: 1; color: var(--muted); font-size: 14px; }
+  .btn {
+    font: inherit; font-weight: 700; border-radius: 8px; padding: 12px 20px; min-height: 48px; cursor: pointer;
+    border: 1px solid var(--navy); background: var(--navy); color: #fff;
+  }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+  .btn-secondary { background: #fff; color: var(--navy); }
+
+  /* Result */
+  .result { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 16px; }
+  .badge { display: inline-block; border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: 14px; }
+  .badge-ok { background: var(--yes-bg); color: var(--yes); }
+  .badge-issues { background: var(--no-bg); color: var(--no); }
+  .badge-closed { background: var(--na-bg); color: var(--na); }
+  .result ul { padding-left: 18px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .note {
+    margin: 12px 0 4px; padding: 12px 14px; border-radius: 8px; font-weight: 700;
+    background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f0d58a;
+  }
+
+  /* Home sections */
+  .home-sec {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+    margin: 22px 0 8px;
+  }
+  .card-doc { border-left: 4px solid var(--amber); }
+
+  /* Instruction document (e.g. Team Leader Responsibilities) */
+  :root { --amber: #d99a06; --amber-bg: #fff7e0; --accent: #2b6cb0; }
+  .doc {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    margin: 0 0 16px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  }
+  .doc-head { background: var(--navy); color: #fff; padding: 18px 20px 20px; }
+  .doc-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .doc-eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; opacity: .75; font-weight: 600; }
+  .doc-title { color: #fff; font-size: 24px; margin: 6px 0 10px; }
+  .doc-intro { margin: 0; color: #dbe4f0; font-size: 15.5px; max-width: 60ch; }
+  .doc-print {
+    font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  }
+  .doc-sec { padding: 18px 20px 8px; border-top: 1px solid var(--line); }
+  .doc-sec:first-of-type { border-top: 0; }
+  .doc-sec-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 6px; }
+  .doc-num {
+    flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: 15px;
+  }
+  .doc-sec-head h2 { margin: 3px 0 0; font-size: 18px; }
+  .doc-hint { color: var(--accent); font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+  .doc-list { list-style: none; margin: 0; padding: 0 0 0 42px; }
+  .doc-list > li { position: relative; padding: 9px 0 9px 26px; border-bottom: 1px solid #eef1f5; font-size: 15.5px; }
+  .doc-list > li:last-child { border-bottom: 0; }
+  .doc-list > li::before {
+    content: ""; position: absolute; left: 2px; top: 15px; width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid var(--accent);
+  }
+  .doc-list > li.is-key {
+    background: var(--amber-bg); border: 1px solid #f3d98b; border-left: 4px solid var(--amber);
+    border-radius: 8px; padding: 10px 12px 10px 30px; margin: 6px 0;
+  }
+  .doc-list > li.is-key::before { border-color: var(--amber); background: var(--amber); left: 10px; top: 37px; }
+  .key-tag {
+    display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: #7a5200; margin-bottom: 2px;
+  }
+  .is-key .doc-text { display: block; font-weight: 600; }
+  .doc-sub { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; }
+  .doc-sub li { margin: 2px 0; }
+  .doc-contacts {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 20px;
+    background: #f6f8fb; border-top: 1px solid var(--line);
+  }
+  .contact-label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  .contact-value { font-weight: 700; }
+  @media (max-width: 480px) {
+    .doc-list { padding-left: 0; }
+    .doc-contacts { grid-template-columns: 1fr; }
+  }
+
+  /* Sign-off */
+  .panel-signoff { border: 2px solid var(--navy); }
+  .signoff-eyebrow { padding-top: 14px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 700; }
+  .panel-signoff > h2 { padding-top: 2px; font-size: 19px; }
+  .ack {
+    position: relative; display: flex; gap: 12px; align-items: flex-start; cursor: pointer;
+    padding: 14px; border: 2px solid var(--line); border-radius: 10px; background: #f8fafc;
+  }
+  .ack input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .ack-box {
+    flex: 0 0 26px; height: 26px; border: 2px solid #8a94a3; border-radius: 6px; background: #fff;
+    display: grid; place-items: center; margin-top: 1px;
+  }
+  .ack input:checked + .ack-box { background: var(--yes); border-color: var(--yes); }
+  .ack input:checked + .ack-box::after { content: "✓"; color: #fff; font-weight: 800; font-size: 16px; line-height: 1; }
+  .ack input:focus-visible + .ack-box { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .ack:has(input:checked) { border-color: var(--yes); background: var(--yes-bg); }
+  .ack-text { font-weight: 600; }
+  .field.has-error .ack { border-color: var(--no); }
+
+  /* Print: the instruction page on one A4 sheet */
+  @media print {
+    @page { size: A4; margin: 10mm 12mm; }
+    body { background: #fff; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .topbar, .no-print, form, .rules { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    .doc { border: 1px solid #c9d1dc; box-shadow: none; margin: 0; }
+    .doc-head { padding: 10px 14px 12px; }
+    .doc-title { font-size: 17pt; margin: 2px 0 4px; }
+    .doc-intro { font-size: 10pt; max-width: none; }
+    .doc-sec { padding: 8px 14px 4px; break-inside: avoid; }
+    .doc-sec-head { margin-bottom: 2px; }
+    .doc-num { flex-basis: 20px; height: 20px; font-size: 10pt; }
+    .doc-sec-head h2 { font-size: 12pt; margin-top: 0; }
+    .doc-hint { font-size: 9pt; }
+    .doc-list { padding-left: 32px; }
+    .doc-list > li { padding: 2.5px 0 2.5px 18px; font-size: 9.5pt; }
+    .doc-list > li::before { top: 7px; width: 7px; height: 7px; }
+    .doc-list > li.is-key { padding: 4px 10px; margin: 3px 0; }
+    .doc-list > li.is-key::before { display: none; }
+    .key-tag { font-size: 7.5pt; margin: 0; }
+    /* Sub-points on one line to save space: "A · B · C" */
+    .doc-sub { margin: 1px 0 0; padding: 0; list-style: none; font-size: 9pt; }
+    .doc-sub li { display: inline; margin: 0; }
+    .doc-sub li + li::before { content: " · "; }
+    .doc-contacts { padding: 6px 14px; break-inside: avoid; }
+  }
+</style>
+
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand-mark" aria-hidden="true">✓</span>
+      <span class="brand">Salford Theatres Audit</span>
+    </div>
+  </header>
+  <main id="app" class="wrap" aria-live="polite"></main>
+  <script>window.API_URL = "https://script.google.com/macros/s/AKfycbwXE50DhI92_vtkaVpbqCkkotXkm-k5p7sf5azqXQWtsXR04QwSZxfpVBe9iEinu4Imjg/exec";</script>
+  <script>
+(function () {
+  'use strict';
+
+  // Two ways this page runs:
+  //  • served by Apps Script: window.BOOT is injected and google.script.run saves submissions
+  //  • static site (GitHub Pages): window.API_URL is set; config and submissions go over fetch
+  var BOOT = window.BOOT || {};
+  var API_URL = window.API_URL || '';
+  var app = document.getElementById('app');
+  var current = null; // { audit, form, entries, groups, forced, busy }
+  var view = 'home';  // 'home' | 'form' | 'result' | 'loading'
+
+  // ---------------------------------------------------------------- helpers
+  function h(tag, props, kids) {
+    var el = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      var v = props[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return el;
+  }
+
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  // Per-device conveniences only (name, theatre). Never relied on for data.
+  function recall(key) {
+    try { return window.localStorage.getItem('sta.' + key) || ''; } catch (e) { return ''; }
+  }
+  function store(key, value) {
+    try { window.localStorage.setItem('sta.' + key, value); } catch (e) { /* storage blocked */ }
+  }
+
+  function matches(showIf, values) {
+    if (!showIf) return true;
+    return Object.keys(showIf).every(function (k) {
+      var want = showIf[k];
+      return Array.isArray(want) ? want.indexOf(values[k]) !== -1 : values[k] === want;
+    });
+  }
+
+  function prettyDate(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return iso || '';
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-GB', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+  }
+
+  function nowHHMM() {
+    var d = new Date();
+    return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+  }
+
+  function findAudit(id) {
+    for (var i = 0; i < (BOOT.audits || []).length; i++) if (BOOT.audits[i].id === id) return BOOT.audits[i];
+    return null;
+  }
+
+  // ---------------------------------------------------------------- home
+  function renderHome() {
+    current = null;
+    view = 'home';
+    clear(app);
+    window.scrollTo(0, 0);
+    app.appendChild(h('h1', { text: 'Choose an audit' }));
+    app.appendChild(h('p', { class: 'lead', text: prettyDate(BOOT.today) }));
+
+    var order = [];
+    var bySection = {};
+    (BOOT.audits || []).forEach(function (a) {
+      var s = a.homeSection || 'Audits';
+      if (!bySection[s]) { bySection[s] = []; order.push(s); }
+      bySection[s].push(a);
+    });
+
+    order.forEach(function (section) {
+      if (order.length > 1) app.appendChild(h('h2', { class: 'home-sec', text: section }));
+      var cards = h('div', { class: 'cards' });
+      bySection[section].forEach(function (a) {
+        cards.appendChild(h('button', {
+          type: 'button', class: 'card' + (a.instructions ? ' card-doc' : ''),
+          onclick: function () { openAudit(a.id); }
+        }, [
+          h('h2', { text: a.title }),
+          h('div', { class: 'freq', text: a.frequency }),
+          h('p', { class: 'sum', text: a.summary }),
+          h('span', { class: 'go', text: a.instructions ? 'Read & sign off →' : 'Start →' })
+        ]));
+      });
+      app.appendChild(cards);
+    });
+  }
+
+  // ---------------------------------------------------------------- instruction page
+  function renderInstructions(audit) {
+    var ins = audit.instructions;
+    var doc = h('article', { class: 'doc' });
+
+    doc.appendChild(h('header', { class: 'doc-head' }, [
+      h('div', { class: 'doc-head-row' }, [
+        h('div', { class: 'doc-eyebrow', text: ins.eyebrow || '' }),
+        h('button', { type: 'button', class: 'doc-print no-print', text: 'Print', onclick: function () { window.print(); } })
+      ]),
+      h('h1', { class: 'doc-title', text: audit.title }),
+      ins.intro ? h('p', { class: 'doc-intro', text: ins.intro }) : null
+    ]));
+
+    (ins.sections || []).forEach(function (s, i) {
+      doc.appendChild(h('section', { class: 'doc-sec' }, [
+        h('div', { class: 'doc-sec-head' }, [
+          h('span', { class: 'doc-num', 'aria-hidden': 'true', text: String(i + 1) }),
+          h('div', {}, [
+            h('h2', { text: s.title }),
+            s.hint ? h('div', { class: 'doc-hint', text: s.hint }) : null
+          ])
+        ]),
+        h('ul', { class: 'doc-list' }, (s.items || []).map(function (raw) {
+          var it = typeof raw === 'string' ? { text: raw } : raw;
+          return h('li', { class: it.key ? 'is-key' : '' }, [
+            it.key ? h('span', { class: 'key-tag', text: 'Key responsibility' }) : null,
+            h('span', { class: 'doc-text', text: it.text }),
+            it.sub ? h('ul', { class: 'doc-sub' }, it.sub.map(function (x) { return h('li', { text: x }); })) : null
+          ]);
+        }))
+      ]));
+    });
+
+    if (ins.contacts && ins.contacts.length) {
+      doc.appendChild(h('footer', { class: 'doc-contacts' }, ins.contacts.map(function (c) {
+        return h('div', { class: 'contact' }, [
+          h('span', { class: 'contact-label', text: c.label }),
+          h('span', { class: 'contact-value', text: c.value })
+        ]);
+      })));
+    }
+    return doc;
+  }
+
+  // ---------------------------------------------------------------- form
+  function openAudit(id) {
+    var audit = findAudit(id);
+    if (!audit) return renderHome();
+    view = 'form';
+    clear(app);
+    window.scrollTo(0, 0);
+
+    var form = h('form', { novalidate: true, autocomplete: 'off' });
+    current = { audit: audit, form: form, entries: [], groups: [], forced: {}, busy: false };
+
+    app.appendChild(h('button', { type: 'button', class: 'back no-print', onclick: renderHome, text: '← All audits' }));
+    if (audit.instructions) {
+      app.appendChild(renderInstructions(audit));
+    } else {
+      app.appendChild(h('h1', { text: audit.title }));
+      app.appendChild(h('p', { class: 'lead', text: audit.summary }));
+    }
+    if (audit.rules && audit.rules.length) {
+      app.appendChild(h('div', { class: 'rules' }, [
+        h('ul', {}, audit.rules.map(function (r) { return h('li', { text: r }); }))
+      ]));
+    }
+    form.appendChild(h('div', { class: 'alert alert-danger hidden', 'data-err': '_form', role: 'alert' }));
+
+    var panel = null;
+    if (audit.instructions) {
+      panel = h('section', { class: 'panel panel-signoff' }, [
+        h('div', { class: 'signoff-eyebrow', text: 'Daily sign-off' }),
+        h('h2', { text: 'Acknowledge and sign' })
+      ]);
+      form.appendChild(panel);
+    }
+    audit.fields.forEach(function (f) {
+      if (f.type === 'group') {
+        var gp = h('section', { class: 'panel' }, [h('h2', { text: f.label })]);
+        current.groups.push({ group: f, el: gp });
+        f.fields.forEach(function (child) {
+          var el = fieldEl(child);
+          gp.appendChild(el);
+          current.entries.push({ field: child, group: f, el: el });
+        });
+        form.appendChild(gp);
+        panel = null;
+        return;
+      }
+      if (!panel) { panel = h('section', { class: 'panel' }); form.appendChild(panel); }
+      var el = fieldEl(f);
+      panel.appendChild(el);
+      current.entries.push({ field: f, group: null, el: el });
+    });
+
+    form.appendChild(h('div', { class: 'submitbar' }, [
+      h('div', { class: 'submitbar-inner' }, [
+        h('div', { class: 'progress', 'data-progress': '' }),
+        h('button', { type: 'submit', class: 'btn', 'data-submit': '', text: audit.instructions ? 'Sign off' : 'Submit' })
+      ])
+    ]));
+
+    form.addEventListener('input', onChange);
+    form.addEventListener('change', onChange);
+    form.addEventListener('submit', onSubmit);
+    app.appendChild(form);
+    refresh();
+  }
+
+  function fieldEl(f) {
+    var id = 'f_' + f.key;
+    var wrap = h('div', { class: 'field', 'data-key': f.key });
+    var optional = h('span', { class: 'opt', 'data-opt': '', text: ' (optional)' });
+    if (f.required) optional.classList.add('hidden');
+
+    if (f.type === 'check') {
+      wrap.appendChild(h('div', { class: 'check' }, [h('div', { class: 'q', id: id + '_l', text: f.label }), seg(f, id)]));
+    } else if (f.type === 'choice') {
+      wrap.appendChild(h('div', { class: 'lbl', id: id + '_l' }, [f.label, optional]));
+      wrap.appendChild(seg(f, id));
+    } else if (f.type === 'acknowledge') {
+      wrap.appendChild(h('label', { class: 'ack', for: id }, [
+        h('input', { type: 'checkbox', name: f.key, value: 'Yes', id: id }),
+        h('span', { class: 'ack-box', 'aria-hidden': 'true' }),
+        h('span', { class: 'ack-text', text: f.label })
+      ]));
+    } else {
+      wrap.appendChild(h('label', { class: 'lbl', for: id }, [f.label, optional]));
+      wrap.appendChild(inputEl(f, id));
+    }
+    if (f.help) wrap.appendChild(h('p', { class: 'help', text: f.help }));
+    if (f.range) wrap.appendChild(h('div', { class: 'alert hidden', 'data-range': f.key, role: 'alert' }));
+    wrap.appendChild(h('div', { class: 'err hidden', 'data-err': f.key }));
+    return wrap;
+  }
+
+  function seg(f, id) {
+    var box = h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': id + '_l' });
+    (f.options || []).forEach(function (opt, i) {
+      var inp = h('input', { type: 'radio', name: f.key, value: opt, id: id + '_' + i });
+      if (f.type === 'choice' && opt === f.defaultValue) inp.checked = true;
+      box.appendChild(h('label', { for: id + '_' + i }, [inp, h('span', { text: opt })]));
+    });
+    return box;
+  }
+
+  function initialValue(f) {
+    if (f.type === 'date') return BOOT.today || '';
+    if (f.type === 'time') return nowHHMM();
+    if (f.type === 'theatre') return (BOOT.params && BOOT.params.theatre) || recall('theatre');
+    if (f.type === 'name' || f.remember) return recall('field.' + f.key);
+    return f.defaultValue || '';
+  }
+
+  function inputEl(f, id) {
+    var value = initialValue(f);
+    if (f.type === 'theatre' && BOOT.theatres && BOOT.theatres.length) {
+      var sel = h('select', { id: id, name: f.key }, [h('option', { value: '', text: 'Choose…' })]
+        .concat(BOOT.theatres.map(function (t) { return h('option', { value: t, text: t }); })));
+      sel.value = BOOT.theatres.indexOf(value) !== -1 ? value : '';
+      return sel;
+    }
+    if (f.type === 'textarea') {
+      var ta = h('textarea', { id: id, name: f.key, maxlength: 2000 });
+      ta.value = value;
+      return ta;
+    }
+    var attrs = { id: id, name: f.key, type: 'text', maxlength: 200 };
+    if (f.type === 'date') { attrs.type = 'date'; attrs.max = BOOT.today; attrs.maxlength = null; }
+    if (f.type === 'time') { attrs.type = 'time'; attrs.maxlength = null; }
+    if (f.type === 'number') {
+      attrs.type = 'number'; attrs.maxlength = null; attrs.step = f.step || 'any';
+      attrs.inputmode = String(f.step || '').indexOf('.') === -1 && f.step ? 'numeric' : 'decimal';
+      if (f.min !== undefined) attrs.min = f.min;
+      if (f.max !== undefined) attrs.max = f.max;
+    }
+    if (f.type === 'name') attrs.autocomplete = 'name';
+    var el = h('input', attrs);
+    el.value = value;
+    return el;
+  }
+
+  function readValue(f) {
+    var el = current.form.elements[f.key];
+    if (!el) return '';
+    if (el.type === 'checkbox') return el.checked ? el.value : '';
+    return String(el.value || '').trim(); // RadioNodeList.value = checked option or ''
+  }
+
+  /** Walks fields in order; hidden fields don't count (mirrors server validation). */
+  function computeValues() {
+    var vals = {};
+    current.entries.forEach(function (e) {
+      e.visible = matches(e.field.showIf, vals) && (!e.group || matches(e.group.showIf, vals));
+      if (e.visible) vals[e.field.key] = readValue(e.field);
+    });
+    return vals;
+  }
+
+  function rangeState(f, v) {
+    if (!f.range || v === '') return 'ok';
+    var n = Number(String(v).replace(',', '.'));
+    if (!isFinite(n)) return 'ok';
+    if (f.range.max !== null && f.range.max !== undefined && n > f.range.max) return 'above';
+    if (f.range.min !== null && f.range.min !== undefined && n < f.range.min) return 'below';
+    return 'ok';
+  }
+
+  function refresh() {
+    var vals = computeValues();
+    var forced = {};
+    var checksTotal = 0, checksDone = 0;
+
+    current.entries.forEach(function (e) {
+      e.el.classList.toggle('hidden', !e.visible);
+      var f = e.field;
+      if (f.range) {
+        var box = e.el.querySelector('[data-range]');
+        var st = e.visible ? rangeState(f, vals[f.key]) : 'ok';
+        box.className = 'alert ' + (st === 'above' ? 'alert-danger' : 'alert-warn') + (st === 'ok' ? ' hidden' : '');
+        box.textContent = st === 'above' ? f.aboveMaxMessage : st === 'below' ? f.belowMinMessage : '';
+        if (st !== 'ok' && f.outOfRangeRequires) forced[f.outOfRangeRequires] = true;
+      }
+      if (e.visible && f.type === 'check') {
+        checksTotal++;
+        if (vals[f.key]) checksDone++;
+      }
+    });
+
+    current.forced = forced;
+    current.entries.forEach(function (e) {
+      var opt = e.el.querySelector('[data-opt]');
+      if (opt) opt.classList.toggle('hidden', !!(e.field.required || forced[e.field.key]));
+    });
+    current.groups.forEach(function (g) {
+      var anyVisible = current.entries.some(function (e) { return e.group === g.group && e.visible; });
+      g.el.classList.toggle('hidden', !anyVisible);
+    });
+
+    var progress = current.form.querySelector('[data-progress]');
+    progress.textContent = checksTotal ? checksDone + ' of ' + checksTotal + ' checks answered' : '';
+    return vals;
+  }
+
+  function onChange(ev) {
+    var wrap = ev.target.closest && ev.target.closest('.field');
+    if (wrap) {
+      wrap.classList.remove('has-error');
+      var err = wrap.querySelector('.err');
+      if (err) err.classList.add('hidden');
+    }
+    refresh();
+  }
+
+  function clientErrors(vals) {
+    var errs = {};
+    current.entries.forEach(function (e) {
+      if (!e.visible) return;
+      var f = e.field;
+      var v = vals[f.key];
+      var required = f.required || current.forced[f.key];
+      if (required && v === '') {
+        errs[f.key] = (f.type === 'check' || f.type === 'choice') ? 'Please choose an answer.'
+          : f.type === 'acknowledge' ? 'Please tick to confirm.'
+          : current.forced[f.key] && !f.required ? 'Required — this reading is out of range.' : 'This is required.';
+      } else if (f.type === 'date' && v && BOOT.today && v > BOOT.today) {
+        errs[f.key] = 'Date cannot be in the future.';
+      }
+    });
+    return errs;
+  }
+
+  function showErrors(errs) {
+    var first = null;
+    current.form.querySelectorAll('[data-err]').forEach(function (el) {
+      var key = el.getAttribute('data-err');
+      var msg = errs[key];
+      el.textContent = msg || '';
+      el.classList.toggle('hidden', !msg);
+      var wrap = el.closest('.field');
+      if (wrap) wrap.classList.toggle('has-error', !!msg);
+      if (msg && !first) first = wrap || el;
+    });
+    if (first) {
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var focusable = first.querySelector && first.querySelector('input, select, textarea');
+      if (focusable) focusable.focus({ preventScroll: true });
+    }
+  }
+
+  function setBusy(busy) {
+    current.busy = busy;
+    var btn = current.form.querySelector('[data-submit]');
+    btn.disabled = busy;
+    btn.textContent = busy ? 'Saving…' : (current.audit.instructions ? 'Sign off' : 'Submit');
+  }
+
+  function onSubmit(ev) {
+    ev.preventDefault();
+    if (!current || current.busy) return;
+    var vals = refresh();
+    var errs = clientErrors(vals);
+    if (Object.keys(errs).length) { showErrors(errs); return; }
+    showErrors({});
+
+    var hasGas = !!(window.google && google.script && google.script.run);
+    if (!hasGas && !API_URL) {
+      showErrors({ _form: 'Preview only — open the live form to submit.' });
+      return;
+    }
+    var audit = current.audit;
+    setBusy(true);
+    sendSubmission(audit.id, vals, function (res) {
+      setBusy(false);
+      if (!res || !res.ok) { showErrors((res && res.errors) || { _form: 'Could not save. Please try again.' }); return; }
+      rememberValues(vals);
+      renderResult(audit, res);
+    }, function (err) {
+      setBusy(false);
+      showErrors({ _form: 'Could not save — check your connection and try again. (' + ((err && err.message) || err) + ')' });
+    });
+  }
+
+  function sendSubmission(auditId, vals, onOk, onErr) {
+    if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).submitAudit(auditId, vals);
+      return;
+    }
+    // text/plain keeps this a "simple" CORS request (no preflight), which Apps Script accepts.
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'submit', auditId: auditId, values: vals }),
+      redirect: 'follow'
+    })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(onOk, onErr);
+  }
+
+  function rememberValues(vals) {
+    current.entries.forEach(function (e) {
+      var f = e.field;
+      var v = vals[f.key];
+      if (!v) return;
+      if (f.type === 'theatre') store('theatre', v);
+      else if (f.type === 'name' || f.remember) store('field.' + f.key, v);
+    });
+  }
+
+  // ---------------------------------------------------------------- result
+  function renderResult(audit, res) {
+    current = null;
+    view = 'result';
+    clear(app);
+    window.scrollTo(0, 0);
+    var okText = audit.okResult && audit.okResult !== 'OK' ? audit.okResult : 'All OK';
+    var badge = res.result === 'Issues found' ? ['badge badge-issues', 'Issues found']
+      : res.result === 'Closed' ? ['badge badge-closed', 'Recorded as closed']
+      : ['badge badge-ok', okText];
+
+    var box = h('div', { class: 'result' }, [
+      h('span', { class: badge[0], text: badge[1] }),
+      h('h1', { text: 'Saved' }),
+      h('p', { class: 'meta', text: audit.title + ' · Record ' + res.recordId })
+    ]);
+    (res.notes || []).forEach(function (n) {
+      box.appendChild(h('div', { class: 'note', text: n }));
+    });
+    if (res.issues && res.issues.length) {
+      box.appendChild(h('h2', { text: 'Issues recorded' }));
+      box.appendChild(h('ul', {}, res.issues.map(function (i) { return h('li', { text: i }); })));
+      box.appendChild(h('p', { text: 'Report out-of-range results and escalate problems to the co-ordinator as per policy.' }));
+    }
+    box.appendChild(h('div', { class: 'actions' }, [
+      h('button', { type: 'button', class: 'btn', text: 'Submit another', onclick: function () { openAudit(audit.id); } }),
+      h('button', { type: 'button', class: 'btn btn-secondary', text: 'All audits', onclick: renderHome })
+    ]));
+    app.appendChild(box);
+  }
+
+  // ---------------------------------------------------------------- start
+  function route() {
+    if (BOOT.params && BOOT.params.audit && findAudit(BOOT.params.audit)) openAudit(BOOT.params.audit);
+    else renderHome();
+  }
+
+  function localToday() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate();
+  }
+
+  function urlParams() {
+    var out = { audit: '', theatre: '' };
+    try {
+      var q = new URLSearchParams(window.location.search);
+      out.audit = (q.get('audit') || '').slice(0, 64);
+      out.theatre = (q.get('theatre') || '').slice(0, 100);
+    } catch (e) { /* old browser: no deep link */ }
+    return out;
+  }
+
+  /** Static-site mode: show the last known audits instantly, then refresh from the API. */
+  function loadConfig() {
+    var params = urlParams();
+    var prep = function (cfg) { cfg.today = localToday(); cfg.params = params; return cfg; };
+    var cached = null;
+    try { cached = JSON.parse(recall('config') || 'null'); } catch (e) { cached = null; }
+    if (cached && cached.audits) { BOOT = prep(cached); route(); }
+    else renderLoading();
+
+    fetch(API_URL + '?api=config', { redirect: 'follow' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (cfg) {
+        if (!cfg || !cfg.audits) throw new Error((cfg && cfg.errors && cfg.errors._form) || 'Bad response');
+        store('config', JSON.stringify(cfg));
+        var fresh = !BOOT.audits;
+        BOOT = prep(cfg);
+        if (fresh || view === 'loading') route();
+        else if (view === 'home') route(); // pick up new theatres / audits; never interrupt a form
+      })
+      .catch(function (err) {
+        if (!BOOT.audits) renderLoadError(err);
+      });
+  }
+
+  function renderLoading() {
+    view = 'loading';
+    clear(app);
+    app.appendChild(h('p', { class: 'lead loading', text: 'Loading audits…' }));
+  }
+
+  function renderLoadError(err) {
+    view = 'loading';
+    clear(app);
+    app.appendChild(h('div', { class: 'result' }, [
+      h('h1', { text: 'Can’t load the audits' }),
+      h('p', { text: 'Check the phone has signal or Wi-Fi, then try again.' }),
+      h('p', { class: 'meta', text: String((err && err.message) || err || '') }),
+      h('div', { class: 'actions' }, [
+        h('button', { type: 'button', class: 'btn', text: 'Try again', onclick: loadConfig })
+      ])
+    ]));
+  }
+
+  if (window.BOOT) route();
+  else if (API_URL) loadConfig();
+  else renderHome();
+})();
+</script>
+
+</body>
+</html>
