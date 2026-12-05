@@ -234,6 +234,85 @@
   .ack-text { font-weight: 600; }
   .field.has-error .ack { border-color: var(--no); }
 
+  /* Theatre status, under the theatre box: today's progress, last check, prompts */
+  .daystatus { padding: 0 0 14px; border-bottom: 1px solid #edf0f4; }
+  .daystatus:empty { display: none; }
+  .st-line { margin: 4px 0 0; font-size: 14.5px; }
+  .st-muted { color: var(--muted); font-weight: 400; }
+  .linkbtn {
+    font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 6px 2px;
+    text-decoration: underline; cursor: pointer;
+  }
+  .st-today { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0 4px; }
+  .st-today-l { font-size: 14px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+  .chip {
+    display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); white-space: nowrap;
+  }
+  .chip-done { background: var(--yes-bg); border-color: #a9dcbd; color: var(--yes); }
+  .chip-done::before { content: "✓ "; }
+  .chip-off { background: var(--na-bg); border-color: #c4cad3; color: var(--na); }
+  .chip-miss { background: var(--no-bg); border-color: #f3b5ae; color: var(--no); }
+  .chip-todo { border-style: dashed; border-color: #9aa3ae; color: var(--muted); }
+  .chip-mine { box-shadow: 0 0 0 2px var(--navy); }
+  .st-msg {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    margin-top: 8px; padding: 10px 12px; border-radius: 8px; font-weight: 600; font-size: 15px; border: 1px solid;
+  }
+  .st-ok { background: var(--yes-bg); color: var(--yes); border-color: #a9dcbd; }
+  .st-warn { background: var(--warn-bg); color: var(--warn-ink); border-color: #f0d58a; }
+  .st-info { background: #e8f1fb; color: #1d4f86; border-color: #b9d3f0; }
+  .st-msg.st-muted { background: #f6f8fb; border-color: var(--line); font-size: 14.5px; }
+  .st-btn {
+    font: inherit; font-size: 14.5px; font-weight: 700; min-height: 42px; padding: 8px 14px; cursor: pointer;
+    border-radius: 8px; border: 2px solid currentColor; background: #fff; color: inherit;
+  }
+
+  /* Earlier days with no check: tap, Select all, or drag a finger across the days */
+  .catchup {
+    margin-top: 10px; padding: 12px 14px 14px; border-radius: 10px;
+    background: var(--amber-bg); border: 1px solid #f3d98b; border-left: 4px solid var(--amber);
+  }
+  .cu-title { font-size: 17px; margin: 0 0 4px; }
+  .cu-help { font-size: 14.5px; margin: 0 0 10px; }
+  .cu-days {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .cu-day {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font: inherit; line-height: 1.15; min-height: 88px; padding: 8px 4px; cursor: pointer; color: var(--ink);
+    background: #fff; border: 2px solid #c9d1dc; border-radius: 10px; -webkit-tap-highlight-color: transparent;
+  }
+  .cu-dow { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+  .cu-num { font-size: 24px; font-weight: 800; }
+  .cu-mon { font-size: 12px; color: var(--muted); }
+  .cu-part { font-size: 11.5px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .cu-state { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+  .cu-day.m-off { background: var(--na-bg); border-color: #8a94a3; }
+  .cu-day.m-off .cu-state { color: var(--na); }
+  .cu-day.m-miss { background: var(--no-bg); border-color: var(--no); }
+  .cu-day.m-miss .cu-state { color: var(--no); }
+  .cu-day.is-sel { border-color: var(--navy); background: #e3ebf6; box-shadow: 0 0 0 3px rgba(31, 58, 95, .3); }
+  .cu-day.is-sel::after {
+    content: "✓"; position: absolute; top: 3px; right: 6px; font-weight: 800; font-size: 14px; color: var(--navy);
+  }
+  .cu-day[disabled] { opacity: .7; cursor: progress; }
+  .cu-tools { display: flex; gap: 18px; margin: 4px 0 2px; }
+  .cu-mark { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
+  .cu-count { flex: 1 1 100%; font-size: 14.5px; font-weight: 600; }
+  .cu-btn {
+    flex: 1 1 0; font: inherit; font-weight: 700; min-height: 50px; padding: 10px 12px; cursor: pointer;
+    border-radius: 8px; border: 2px solid;
+  }
+  .cu-btn-off { background: var(--na-bg); border-color: var(--na); color: var(--na); }
+  .cu-btn-miss { background: var(--no-bg); border-color: var(--no); color: var(--no); }
+  .cu-btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .cu-save { border-top: 1px solid #f3d98b; padding-top: 10px; }
+  .cu-save .lbl { display: block; font-weight: 600; margin: 0 0 6px; }
+  .cu-save .btn { width: 100%; margin-top: 10px; }
+  .cu-save .btn[disabled] { background: #8a94a3; border-color: #8a94a3; opacity: .8; cursor: not-allowed; }
+
   /* Print: the instruction page on one A4 sheet */
   @media print {
     @page { size: A4; margin: 10mm 12mm; }
@@ -435,7 +514,7 @@
     window.scrollTo(0, 0);
 
     var form = h('form', { novalidate: true, autocomplete: 'off' });
-    current = { audit: audit, form: form, entries: [], groups: [], forced: {}, busy: false };
+    current = { audit: audit, form: form, entries: [], groups: [], forced: {}, busy: false, st: null, statusBox: null, statusKey: '' };
 
     app.appendChild(h('button', { type: 'button', class: 'back no-print', onclick: renderHome, text: '← All audits' }));
     if (audit.instructions) {
@@ -481,6 +560,12 @@
       var el = fieldEl(f);
       panel.appendChild(el);
       current.entries.push({ field: f, group: null, el: el });
+      if (f.type === 'theatre') {
+        // The theatre's recent days appear right under the theatre box (see "theatre status" below).
+        current.theatreKey = f.key;
+        current.statusBox = h('div', { class: 'daystatus', 'data-daystatus': '', 'aria-live': 'polite' });
+        panel.appendChild(current.statusBox);
+      }
     });
 
     form.appendChild(h('div', { class: 'submitbar' }, [
@@ -494,7 +579,7 @@
     form.addEventListener('change', onChange);
     form.addEventListener('submit', onSubmit);
     app.appendChild(form);
-    refresh();
+    statusAfterChange(refresh());
   }
 
   function fieldEl(f) {
@@ -664,13 +749,14 @@
   }
 
   function onChange(ev) {
+    if (current.statusBox && current.statusBox.contains(ev.target)) { catchupUpdate(); return; } // the name box in "mark days"
     var wrap = ev.target.closest && ev.target.closest('.field');
     if (wrap) {
       wrap.classList.remove('has-error');
       var err = wrap.querySelector('.err');
       if (err) err.classList.add('hidden');
     }
-    refresh();
+    statusAfterChange(refresh());
   }
 
   function clientErrors(vals) {
@@ -723,6 +809,7 @@
     var errs = clientErrors(vals);
     if (Object.keys(errs).length) { showErrors(errs); return; }
     showErrors({});
+    if (mustMarkFirst(vals)) { catchupNag(); return; }
 
     var hasGas = !!(window.google && google.script && google.script.run);
     if (!hasGas && !API_URL) {
@@ -768,6 +855,412 @@
     });
   }
 
+  // ---------------------------------------------------------------- theatre status
+  // Once a theatre is chosen the form asks the server (getDayStatus / ?api=status) about it,
+  // and shows: today's progress in that theatre, a green "last check yesterday" line or a
+  // prompt (post-op before pre-op, team leader not signed), and any earlier days with no
+  // check, which must be marked Not in use or Missed before today's check can be submitted.
+  // The server works the days out (dayStatus_ in Logic.js) and sends no names.
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var cuDrag = null; // { on: true|false } while a finger or mouse drags across the day tiles
+
+  function isoDate(iso) { var p = String(iso).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function shortDay(iso) { var d = isoDate(iso); return WEEKDAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  function relDay(iso, today) {
+    var n = Math.round((isoDate(today) - isoDate(iso)) / 86400000);
+    return n === 0 ? 'today' : n === 1 ? 'yesterday (' + shortDay(iso) + ')' : shortDay(iso);
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function at(t) { return t ? ' at ' + t : ''; }
+  function gapKey(g) { return g.date + '|' + (g.part || ''); }
+  function hasApi() { return !!((window.google && google.script && google.script.run) || API_URL); }
+
+  function fetchStatus(auditId, theatre, onOk, onErr) {
+    if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).getDayStatus(auditId, theatre);
+      return;
+    }
+    fetch(API_URL + '?api=status&audit=' + encodeURIComponent(auditId) + '&theatre=' + encodeURIComponent(theatre), { redirect: 'follow' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(onOk, onErr);
+  }
+
+  function sendMarks(body, onOk, onErr) {
+    if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).markDays(body.auditId, body);
+      return;
+    }
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'markDays', auditId: body.auditId, theatre: body.theatre, name: body.name, days: body.days }),
+      redirect: 'follow'
+    })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(onOk, onErr);
+  }
+
+  function statusLoad(theatre) {
+    var c = current;
+    var st = c.st = { theatre: theatre, loading: true, data: null, error: '', marks: {}, sel: {}, saving: false, note: '' };
+    var stale = function () { return current !== c || c.st !== st; }; // the form or the theatre changed meanwhile
+    fetchStatus(c.audit.id, theatre, function (res) {
+      if (stale()) return;
+      st.loading = false;
+      if (res && res.ok) st.data = res;
+      else st.error = (res && res.errors && (res.errors._form || res.errors.theatre)) || 'No answer';
+      statusRender(true);
+    }, function (err) {
+      if (stale()) return;
+      st.loading = false;
+      st.error = String((err && err.message) || err || 'No connection');
+      statusRender(true);
+    });
+  }
+
+  /** After any change to the form: load for a newly chosen theatre, or redraw if it matters. */
+  function statusAfterChange(vals) {
+    if (!current || !current.statusBox || !hasApi()) return;
+    var theatre = vals[current.theatreKey] || '';
+    if (!theatre) { current.st = null; statusRender(true); return; }
+    if (!current.st || current.st.theatre !== theatre) { statusLoad(theatre); statusRender(true); return; }
+    statusRender(false);
+  }
+
+  /** Earlier days still to mark for the theatre on the form; the day being recorded is left out. */
+  function pendingGaps(vals) {
+    var st = current && current.st;
+    if (!st || !st.data || !current.audit.daily || vals[current.theatreKey] !== st.theatre) return [];
+    var formDate = vals.date || st.data.today;
+    return (st.data.gaps || []).filter(function (g) { return g.date !== formDate; });
+  }
+
+  /** Today's check waits until the earlier days are marked; a late entry for an earlier day doesn't. */
+  function mustMarkFirst(vals) {
+    var st = current && current.st;
+    return !!(st && st.data && (vals.date || st.data.today) === st.data.today && pendingGaps(vals).length);
+  }
+
+  function msg(kind, text, btn) {
+    return h('div', { class: 'st-msg st-' + kind }, [
+      h('span', { text: (kind === 'ok' ? '✓ ' : '') + text }),
+      btn ? h('button', { type: 'button', class: 'st-btn', text: btn.text, onclick: btn.onclick }) : null
+    ]);
+  }
+
+  function statusRender(force) {
+    var c = current;
+    var box = c && c.statusBox;
+    if (!box) return;
+    var vals = computeValues();
+    var st = c.st;
+    var key = st ? [st.theatre, st.loading, st.error, !!st.data, vals.date, vals.status || '',
+      (c.audit.daily && vals[c.audit.daily.partKey]) || ''].join('|') : '';
+    if (!force && key === c.statusKey) return;
+    c.statusKey = key;
+    var nameBox = box.querySelector('[data-cuname]');
+    var typed = nameBox ? nameBox.value : null; // keep a half-typed name across redraws
+    clear(box);
+    if (!st) return;
+    if (st.loading) {
+      box.appendChild(h('p', { class: 'st-line st-muted', text: 'Checking ' + st.theatre + '’s recent checks…' }));
+      return;
+    }
+    if (st.error) {
+      box.appendChild(h('p', { class: 'st-line st-muted' }, [
+        'Couldn’t check ' + st.theatre + '’s earlier days, so you can submit as normal. ',
+        h('button', { type: 'button', class: 'linkbtn', text: 'Try again', onclick: function () { statusLoad(st.theatre); statusRender(true); } })
+      ]));
+      return;
+    }
+    var d = st.data;
+    var chips = todayChips(d);
+    if (chips) box.appendChild(chips);
+    if (st.note) box.appendChild(msg('ok', st.note));
+    statusMessages(d, vals).forEach(function (m) { box.appendChild(m); });
+    var gaps = pendingGaps(vals);
+    if (gaps.length) {
+      box.appendChild(catchupPanel(d, gaps, typed));
+      catchupUpdate();
+    }
+  }
+
+  /** "Today in Theatre 5:  ✓ Fluid warmer 08:01  ✓ Pre-op 08:05  Post-op: not yet  ✓ Team leader 08:15" */
+  function todayChips(d) {
+    var all = d.todayAll || {};
+    var chips = [];
+    (BOOT.audits || []).forEach(function (a) {
+      if (!a.daily || !all[a.id]) return;
+      var parts = a.daily.parts && a.daily.parts.length ? a.daily.parts : [''];
+      parts.forEach(function (p) {
+        var r = all[a.id][p];
+        var label = p ? a.short + ' ' + p.toLowerCase() : a.short;
+        var cls = 'chip' + (a.id === current.audit.id ? ' chip-mine' : '');
+        var text;
+        if (!r) { cls += ' chip-todo'; text = label + ': not yet'; }
+        else if (r.result === 'Not in use') { cls += ' chip-off'; text = label + ': not in use'; }
+        else if (r.result === 'Missed') { cls += ' chip-miss'; text = label + ': missed'; }
+        else { cls += ' chip-done'; text = label + (r.time ? ' ' + r.time : ' done'); }
+        chips.push(h('span', { class: cls, text: text }));
+      });
+    });
+    if (!chips.length) return null;
+    return h('div', { class: 'st-today' }, [h('span', { class: 'st-today-l', text: 'Today in ' + d.theatre + ':' })].concat(chips));
+  }
+
+  function lastText(last, today, a) {
+    var when = relDay(last.date, today);
+    if (last.result === 'Not in use') return cap(when) + ' was recorded as not in use.';
+    if (last.result === 'Missed') return cap(when) + ' was marked as missed.';
+    return 'Last ' + (a.daily ? 'check' : 'record') + ': ' + when + (last.part ? ', ' + last.part.toLowerCase() : '') + at(last.time) + '.';
+  }
+
+  function statusMessages(d, vals) {
+    var a = current.audit;
+    var out = [];
+    var all = d.todayAll || {};
+    var mine = all[a.id] || {};
+    var onToday = (vals.date || d.today) === d.today;
+    var parts = a.daily && a.daily.parts && a.daily.parts.length ? a.daily.parts : null;
+    var inUse = vals.status !== 'Not in use';
+
+    if (!a.daily) {
+      if (d.last) out.push(msg('ok', lastText(d.last, d.today, a)));
+      return out;
+    }
+    if (parts && onToday && inUse) {
+      var phase = vals[a.daily.partKey] || '';
+      var first = mine[parts[0]];
+      var wholeDay = first && !first.part ? first : null; // today already recorded for the whole day
+      if (wholeDay) out.push(msg('info', 'Today is already recorded as ' + wholeDay.result.toLowerCase() + ' in ' + d.theatre + '.'));
+      else if (phase && mine[phase]) out.push(msg('info', phase + ' checks already recorded today' + at(mine[phase].time) + '.'));
+      if (phase && phase === parts[parts.length - 1] && !wholeDay) {
+        parts.slice(0, -1).forEach(function (p) {
+          if (mine[p]) out.push(msg('ok', p + ' checks done today' + at(mine[p].time) + '.'));
+          else {
+            out.push(msg('warn', p + ' checks for ' + d.theatre + ' haven’t been done today. Please do them first.', {
+              text: 'Do the ' + p.toLowerCase() + ' checks now', onclick: function () { choosePart(p); }
+            }));
+          }
+        });
+        (a.daily.checkFirst || []).forEach(function (id) {
+          var other = findAudit(id);
+          var r = (all[id] || {})[''];
+          if (!other) return;
+          if (r && r.result === 'Not in use') out.push(msg('info', other.short + ': recorded as not in use today.'));
+          else if (r && r.result !== 'Missed') out.push(msg('ok', other.short + ' signed off today' + at(r.time) + '.'));
+          else {
+            out.push(msg('warn', other.short + ' sign-off not done yet today.', {
+              text: 'Open ' + other.short.toLowerCase() + ' sign-off', onclick: function () { goToAudit(id, d.theatre); }
+            }));
+          }
+        });
+      }
+    } else if (!parts && onToday && mine['']) {
+      var r0 = mine[''];
+      out.push(msg('ok', (r0.result === 'Not in use' ? 'Already recorded as not in use today' : 'Already done today' + at(r0.time)) +
+        '. You can still add another.'));
+      return out;
+    }
+    if (!pendingGaps(vals).length) {
+      if (d.last && d.last.date < d.today) out.push(msg(d.last.result === 'Missed' ? 'info' : 'ok', lastText(d.last, d.today, a)));
+      else if (!d.last) out.push(msg('muted', 'No earlier checks for ' + d.theatre + ' on this form yet.'));
+    }
+    return out;
+  }
+
+  function choosePart(p) {
+    var inp = current.form.querySelector('input[name="' + current.audit.daily.partKey + '"][value="' + p + '"]');
+    if (!inp) return;
+    inp.checked = true;
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+    var wrap = inp.closest('.field');
+    if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function goToAudit(id, theatre) {
+    BOOT.params = Object.assign({}, BOOT.params || {}, { theatre: theatre });
+    openAudit(id);
+  }
+
+  // ----- marking earlier days: tap a day, "Select all", or drag a finger across the days
+
+  function catchupPanel(d, gaps, typed) {
+    var n = gaps.length;
+    var grid = h('div', { class: 'cu-days', role: 'group', 'aria-label': 'Days with no check' }, gaps.map(function (g) {
+      var dt = isoDate(g.date);
+      return h('button', { type: 'button', class: 'cu-day', 'data-key': gapKey(g), 'aria-pressed': 'false' }, [
+        h('span', { class: 'cu-dow', text: WEEKDAYS[dt.getDay()] }),
+        h('span', { class: 'cu-num', text: String(dt.getDate()) }),
+        h('span', { class: 'cu-mon', text: MONTHS[dt.getMonth()] }),
+        g.part ? h('span', { class: 'cu-part', text: g.part }) : null,
+        h('span', { class: 'cu-state', 'data-state': '' })
+      ]);
+    }));
+    grid.addEventListener('pointerdown', function (e) {
+      var t = e.target.closest && e.target.closest('.cu-day');
+      if (!t || (e.pointerType === 'mouse' && e.button !== 0) || !current.st || current.st.saving) return;
+      e.preventDefault();
+      cuDrag = { on: !current.st.sel[t.getAttribute('data-key')] };
+      selectDay(t, cuDrag.on);
+    });
+    grid.addEventListener('pointermove', function (e) {
+      if (!cuDrag) return;
+      var el = document.elementFromPoint(e.clientX, e.clientY);
+      var t = el && el.closest ? el.closest('.cu-day') : null;
+      if (t && grid.contains(t)) selectDay(t, cuDrag.on);
+    });
+    grid.addEventListener('click', function (e) {
+      // Enter / Space on a focused day gives a click with no pointer (detail 0); taps were handled on pointerdown.
+      var t = e.target.closest && e.target.closest('.cu-day');
+      if (t && e.detail === 0 && current.st) selectDay(t, !current.st.sel[t.getAttribute('data-key')]);
+    });
+
+    var name = h('input', {
+      type: 'text', id: 'cu_name', 'data-cuname': '', maxlength: 200, autocomplete: 'name',
+      onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); saveMarks(); } } // not the form's Submit
+    });
+    name.value = typed !== null ? typed : recall('field.staff_name');
+    var all = function (on) {
+      if (current.st.saving) return;
+      current.st.sel = {};
+      if (on) gaps.forEach(function (g) { current.st.sel[gapKey(g)] = true; });
+      catchupUpdate();
+    };
+    current.cuGaps = gaps;
+    return h('section', { class: 'catchup', 'data-catchup': '' }, [
+      h('h3', { class: 'cu-title', text: d.theatre + ': ' + n + (n === 1 ? ' earlier day has' : ' earlier days have') + ' no check' }),
+      h('p', { class: 'cu-help', text: (d.last ? lastText(d.last, d.today, current.audit) + ' ' : '') +
+        'Before today’s check, say what happened on ' + (n === 1 ? 'this day' : 'these days') +
+        ': tap a day (or drag your finger across several), then choose Not in use or Missed.' }),
+      grid,
+      h('div', { class: 'cu-tools' }, [
+        h('button', { type: 'button', class: 'linkbtn', 'data-all': '', text: 'Select all', onclick: function () { all(true); } }),
+        h('button', { type: 'button', class: 'linkbtn', 'data-none': '', text: 'Clear selection', onclick: function () { all(false); } })
+      ]),
+      h('div', { class: 'cu-mark' }, [
+        h('span', { class: 'cu-count', 'data-count': '' }),
+        h('button', { type: 'button', class: 'cu-btn cu-btn-off', 'data-mark': 'Not in use', text: 'Not in use', onclick: function () { applyMark('Not in use'); } }),
+        h('button', { type: 'button', class: 'cu-btn cu-btn-miss', 'data-mark': 'Missed', text: 'Missed', onclick: function () { applyMark('Missed'); } })
+      ]),
+      h('div', { class: 'cu-save' }, [
+        h('label', { class: 'lbl', for: 'cu_name', text: 'Your name' }),
+        name,
+        h('p', { class: 'help', text: 'Typing your name counts as your signature.' }),
+        h('div', { class: 'err hidden', 'data-cuerr': '', role: 'alert' }),
+        h('button', { type: 'button', class: 'btn cu-savebtn', 'data-cusave': '', onclick: saveMarks })
+      ])
+    ]);
+  }
+
+  function selectDay(tile, on) {
+    var st = current && current.st;
+    if (!st || st.saving) return;
+    var k = tile.getAttribute('data-key');
+    if (!!st.sel[k] === on) return;
+    if (on) st.sel[k] = true; else delete st.sel[k];
+    catchupUpdate();
+  }
+
+  function applyMark(mark) {
+    var st = current.st;
+    Object.keys(st.sel).forEach(function (k) { st.marks[k] = mark; });
+    st.sel = {};
+    var err = current.statusBox.querySelector('[data-cuerr]');
+    if (err) err.classList.add('hidden');
+    catchupUpdate();
+  }
+
+  /** Redraws the day tiles, counts and buttons in place (no rebuild, so the name box keeps focus). */
+  function catchupUpdate() {
+    var st = current && current.st;
+    var panel = current && current.statusBox && current.statusBox.querySelector('[data-catchup]');
+    if (!st || !panel) return;
+    var gaps = current.cuGaps || [];
+    var nSel = 0, nMarked = 0;
+    panel.querySelectorAll('.cu-day').forEach(function (t) {
+      var k = t.getAttribute('data-key');
+      var sel = !!st.sel[k];
+      var mark = st.marks[k] || '';
+      if (sel) nSel++;
+      if (mark) nMarked++;
+      t.classList.toggle('is-sel', sel);
+      t.classList.toggle('m-off', mark === 'Not in use');
+      t.classList.toggle('m-miss', mark === 'Missed');
+      t.setAttribute('aria-pressed', sel ? 'true' : 'false');
+      t.setAttribute('aria-label', shortDay(k.split('|')[0]) + (k.split('|')[1] ? ', ' + k.split('|')[1] : '') +
+        ': ' + (mark || 'not marked yet') + (sel ? ', selected' : ''));
+      t.querySelector('[data-state]').textContent = mark || 'Not marked';
+      t.disabled = st.saving;
+    });
+    panel.querySelector('[data-count]').textContent = nSel
+      ? nSel + (nSel === 1 ? ' day' : ' days') + ' selected. Mark as:'
+      : 'Select days above, then mark them as:';
+    panel.querySelectorAll('[data-mark]').forEach(function (b) { b.disabled = !nSel || st.saving; });
+    var left = gaps.length - nMarked;
+    var name = panel.querySelector('[data-cuname]').value.trim();
+    var btn = panel.querySelector('[data-cusave]');
+    btn.disabled = st.saving || left > 0 || !name;
+    btn.textContent = st.saving ? 'Saving…'
+      : left > 0 ? left + (left === 1 ? ' day' : ' days') + ' still to mark'
+      : !name ? 'Type your name to save'
+      : 'Save ' + gaps.length + (gaps.length === 1 ? ' day' : ' days');
+  }
+
+  function saveMarks() {
+    var c = current;
+    var st = c.st;
+    var panel = c.statusBox.querySelector('[data-catchup]');
+    var gaps = c.cuGaps || [];
+    var name = panel.querySelector('[data-cuname]').value.trim();
+    var errEl = panel.querySelector('[data-cuerr]');
+    var days = gaps.map(function (g) { return { date: g.date, part: g.part || '', mark: st.marks[gapKey(g)] || '' }; });
+    if (st.saving || !name || days.some(function (x) { return !x.mark; })) { catchupUpdate(); return; }
+    st.saving = true;
+    errEl.classList.add('hidden');
+    catchupUpdate();
+    var fail = function (text) {
+      if (current !== c || c.st !== st) return;
+      st.saving = false;
+      errEl.textContent = text;
+      errEl.classList.remove('hidden');
+      catchupUpdate();
+    };
+    sendMarks({ auditId: c.audit.id, theatre: st.theatre, name: name, days: days }, function (res) {
+      if (!res || !res.ok) {
+        var e = (res && res.errors) || {};
+        return fail(e.name || e.days || e.theatre || e._form || 'Could not save. Please try again.');
+      }
+      if (current !== c || c.st !== st) return;
+      store('field.staff_name', name);
+      var off = days.filter(function (x) { return x.mark === 'Not in use'; }).length;
+      var missed = days.length - off;
+      var bits = [];
+      if (missed) bits.push(missed + (missed === 1 ? ' day' : ' days') + ' missed');
+      if (off) bits.push(off + (off === 1 ? ' day' : ' days') + ' not in use');
+      statusLoad(st.theatre); // fetch again: those days now count as recorded
+      c.st.note = 'Saved: ' + bits.join(', ') + '. You can do today’s check now.';
+      statusRender(true);
+    }, function (err) {
+      fail('Could not save — check your connection and try again. (' + ((err && err.message) || err) + ')');
+    });
+  }
+
+  /** Submit pressed while earlier days are still unmarked. */
+  function catchupNag() {
+    var panel = current.statusBox && current.statusBox.querySelector('[data-catchup]');
+    if (!panel) return;
+    var errEl = panel.querySelector('[data-cuerr]');
+    errEl.textContent = 'Mark these earlier days first, then submit today’s check.';
+    errEl.classList.remove('hidden');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.addEventListener('pointerup', function () { cuDrag = null; });
+  document.addEventListener('pointercancel', function () { cuDrag = null; });
+
   // ---------------------------------------------------------------- result
   function renderResult(audit, res) {
     current = null;
@@ -776,7 +1269,7 @@
     window.scrollTo(0, 0);
     var okText = audit.okResult && audit.okResult !== 'OK' ? audit.okResult : 'All OK';
     var badge = res.result === 'Issues found' ? ['badge badge-issues', 'Issues found']
-      : res.result === 'Closed' ? ['badge badge-closed', 'Recorded as closed']
+      : res.result === 'Not in use' ? ['badge badge-closed', 'Recorded as not in use']
       : ['badge badge-ok', okText];
 
     var box = h('div', { class: 'result' }, [
