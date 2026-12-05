@@ -38,6 +38,12 @@
   /* Header on the form pages: a slim version of the landing page header */
   .topbar { background: linear-gradient(100deg, #0a2556 0%, #0e3577 65%, #144a9e 100%); color: var(--navy-ink); }
   .topbar-inner { max-width: 760px; margin: 0 auto; padding: 11px 16px; display: flex; align-items: center; gap: 12px; }
+  /* the name and logo take you back to the landing page */
+  .brand-link { display: flex; align-items: center; gap: 12px; min-width: 0; margin: -4px -6px; padding: 4px 6px; border-radius: 12px;
+    color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .brand-link:hover .brand { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .brand-link:active { opacity: .8; }
+  .brand-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .brand-mark {
     flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; color: #fff;
     background: linear-gradient(145deg, #1d4f9f, #0c2c66); border: 1px solid rgba(255,255,255,.22);
@@ -321,13 +327,15 @@
     padding: max(24px, env(safe-area-inset-top)) 32px 0;
     display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "brand values . theatre" "tag tag tag tag";
     align-items: center; column-gap: 30px; row-gap: 16px; }
-  .hero-brand { grid-area: brand; display: flex; align-items: center; gap: 18px; min-width: 0; }
+  .hero-brand { grid-area: brand; display: flex; align-items: center; gap: 18px; min-width: 0; color: inherit; text-decoration: none;
+    border-radius: 18px; -webkit-tap-highlight-color: transparent; }
+  .hero-brand:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
   .logo-tile { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; font-size: 32px; color: #fff;
     background: linear-gradient(145deg, #1f53a6, #0b2a63); border: 1px solid rgba(255, 255, 255, .24);
     box-shadow: 0 8px 22px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .16); }
   .hero-names { min-width: 0; }
   .hero-title { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.12; }
-  .hero-sub { margin-top: 5px; font-size: 15px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #c3d6fb; }
+  .hero-sub { margin-top: 5px; font-size: 15px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #c3d6fb; white-space: nowrap; }
   .hero-values { grid-area: values; display: flex; align-items: center; gap: 28px; padding-left: 30px; border-left: 1px solid rgba(255, 255, 255, .3); align-self: stretch; }
   .val { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
   .val .ic { font-size: 24px; }
@@ -585,8 +593,14 @@
     .prog-badge .ic { font-size: 17px; }
     .prog-count { font-size: 18px; }
   }
-  /* Narrow phones (under 375 px): the theatre picker moves beside the tagline so the name keeps one line */
-  @media (max-width: 374px) {
+  /* Phones under 390 px, and any phone showing a long area name ("Level 3 Recovery"): the theatre
+     picker moves beside the tagline, so the app's name keeps one line */
+  @media (max-width: 559px) {
+    .hero-grid.has-long-theatre { grid-template-areas: "brand brand" "tag theatre" "values values"; }
+    .has-long-theatre .theatre-pill { align-self: center; }
+    .has-long-theatre .hero-tag { margin-top: 2px; font-size: 18px; }
+  }
+  @media (max-width: 389px) {
     .hero-grid { grid-template-areas: "brand brand" "tag theatre" "values values"; }
     .theatre-pill { align-self: center; }
     .hero-tag { margin-top: 2px; font-size: 18px; }
@@ -639,8 +653,10 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
-      <span class="brand-text"><span class="brand">Salford Theatres Audit</span><span class="brand-sub">Salford Royal • NCA NHS</span></span>
+      <a class="brand-link" href="?" data-home-link title="Back to Daily Checks">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+        <span class="brand-text"><span class="brand">Salford Theatres Audit</span><span class="brand-sub">Salford Royal • NCA NHS</span></span>
+      </a>
     </div>
   </header>
   <div class="values" role="note" aria-label="Our values: Care, Appreciate, Inspire">
@@ -802,8 +818,13 @@
     return h('header', { class: 'hero' }, [
       h('div', { class: 'hero-photo', 'aria-hidden': 'true' }),
       h('div', { class: 'hero-shade', 'aria-hidden': 'true' }),
-      h('div', { class: 'hero-grid' }, [
-        h('div', { class: 'hero-brand' }, [
+      h('div', { class: 'hero-grid' + (longTheatre(home.theatre) ? ' has-long-theatre' : '') }, [
+        h('a', { class: 'hero-brand', href: '?', title: 'Today’s checks', onclick: function (e) {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+          e.preventDefault();
+          home.date = BOOT.today; // the start of the landing page: today, fresh from the sheet
+          renderHome();
+        } }, [
           h('span', { class: 'logo-tile' }, [icon('clipboard')]),
           h('div', { class: 'hero-names' }, [
             h('div', { class: 'hero-title', text: BOOT.appName || 'Salford Theatres Audit' }),
@@ -822,6 +843,9 @@
     ]);
   }
 
+  /** A long area name ("Level 3 Recovery") moves the pill beside the tagline on a phone, so the app's name keeps one line. */
+  function longTheatre(t) { return String(t || 'Choose theatre').length > 10; }
+
   /** The theatre picker: a pill showing the theatre, with the phone's own list over it. */
   function theatrePill() {
     var list = BOOT.theatres || [];
@@ -835,6 +859,7 @@
       home.theatre = sel.value;
       label.textContent = sel.value || 'Choose theatre';
       pill.classList.toggle('is-empty', !sel.value);
+      if (pill.parentNode) pill.parentNode.classList.toggle('has-long-theatre', longTheatre(sel.value));
       if (sel.value) store('theatre', sel.value);
       BOOT.params = Object.assign({}, BOOT.params || {}, { theatre: sel.value });
       homeLoad();
@@ -1109,7 +1134,7 @@
     var form = h('form', { novalidate: true, autocomplete: 'off' });
     current = { audit: audit, form: form, entries: [], groups: [], forced: {}, busy: false, st: null, statusBox: null, statusKey: '' };
 
-    app.appendChild(h('button', { type: 'button', class: 'back no-print', onclick: renderHome, text: '← All audits' }));
+    app.appendChild(h('button', { type: 'button', class: 'back no-print', onclick: goHome, text: '← All audits' }));
     if (audit.instructions) {
       app.appendChild(renderInstructions(audit));
     } else {
@@ -1173,6 +1198,30 @@
     form.addEventListener('submit', onSubmit);
     app.appendChild(form);
     statusAfterChange(refresh());
+    current.opened = formSnapshot();
+  }
+
+  /** The answers on the form now. The theatre and day don't count: changing them loses nothing typed. */
+  function formSnapshot() {
+    return JSON.stringify(current.entries.filter(function (e) { return e.field.type !== 'date' && e.field.type !== 'theatre'; })
+      .map(function (e) { return readValue(e.field); }));
+  }
+
+  /**
+   * Back to the landing page: the header (name and logo), "← All audits" and the result page.
+   * On a form with answers typed in, it asks first, so a stray tap on the header loses nothing.
+   */
+  function goHome() {
+    if (view === 'form' && current && current.form && current.opened !== undefined && formSnapshot() !== current.opened &&
+      !window.confirm('Leave this form? What you have entered will not be saved.')) return;
+    try { // a link that opened a form (a QR poster): drop it from the address, so a refresh stays on the landing page
+      if (!(window.google && google.script) && /[?&](audit|date)=/.test(location.search)) {
+        var q = new URLSearchParams(location.search);
+        q.delete('audit'); q.delete('date');
+        history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash);
+      }
+    } catch (e) { /* the address can't be changed here: nothing is lost */ }
+    renderHome();
   }
 
   function fieldEl(f) {
@@ -1880,7 +1929,7 @@
     }
     box.appendChild(h('div', { class: 'actions' }, [
       h('button', { type: 'button', class: 'btn', text: 'Submit another', onclick: function () { openAudit(audit.id); } }),
-      h('button', { type: 'button', class: 'btn btn-secondary', text: 'All audits', onclick: renderHome })
+      h('button', { type: 'button', class: 'btn btn-secondary', text: 'All audits', onclick: goHome })
     ]));
     app.appendChild(box);
   }
@@ -1951,6 +2000,14 @@
       ])
     ]));
   }
+
+  // The header's name and logo go back to the landing page (Ctrl/⌘-click still opens a new tab).
+  var homeLink = document.querySelector('[data-home-link]');
+  if (homeLink) homeLink.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    goHome();
+  });
 
   if (window.BOOT) route();
   else if (API_URL) loadConfig();
