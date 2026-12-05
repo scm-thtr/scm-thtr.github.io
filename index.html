@@ -44,6 +44,17 @@
   }
   .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 120px; }
 
+  /* Trust values wordmark (colours from the Trust's own CARE APPRECIATE INSPIRE wordmark) */
+  .values { background: #fff; border-bottom: 1px solid var(--line); }
+  .values-inner { max-width: 760px; margin: 0 auto; padding: 7px 16px 6px; }
+  .cai {
+    font-family: "Arial Black", "Segoe UI Black", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    font-weight: 900; font-size: 14px; letter-spacing: -.2px; white-space: nowrap; line-height: 1.2;
+  }
+  .cai-c { color: #ba4e97; }
+  .cai-a { color: #339637; }
+  .cai-i { color: #213b89; }
+
   h1 { font-size: 22px; line-height: 1.25; margin: 4px 0 6px; }
   h2 { font-size: 17px; margin: 0 0 4px; }
   .lead { color: var(--muted); margin: 0 0 16px; }
@@ -68,6 +79,8 @@
   .rules { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: var(--radius); padding: 10px 14px; margin: 0 0 16px; }
   .rules ul { margin: 0; padding-left: 18px; }
   .rules li { margin: 2px 0; font-size: 15px; }
+  .links { margin: -8px 0 16px; font-size: 15px; }
+  .links a { color: var(--accent); font-weight: 600; }
 
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 16px; margin: 0 0 14px; }
   .panel > h2 { padding: 12px 0 4px; }
@@ -107,6 +120,7 @@
   .alert { border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-weight: 600; font-size: 15px; }
   .alert-danger { background: var(--no-bg); color: var(--no); border: 1px solid #f3b5ae; }
   .alert-warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f0d58a; }
+  .alert-ok { background: var(--yes-bg); color: var(--yes); border: 1px solid #a9dcbd; }
   .err { color: var(--no); font-size: 14px; font-weight: 600; margin-top: 6px; }
   .field.has-error input, .field.has-error select, .field.has-error textarea, .field.has-error .seg span { border-color: var(--no); }
   .hidden { display: none !important; }
@@ -224,7 +238,10 @@
   @media print {
     @page { size: A4; margin: 10mm 12mm; }
     body { background: #fff; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .topbar, .no-print, form, .rules { display: none !important; }
+    .topbar, .no-print, form, .rules, .links { display: none !important; }
+    .values { border: 0; }
+    .values-inner { padding: 0 0 2mm; }
+    .cai { font-size: 10pt; }
     .wrap { max-width: none; padding: 0; }
     .doc { border: 1px solid #c9d1dc; box-shadow: none; margin: 0; }
     .doc-head { padding: 10px 14px 12px; }
@@ -257,6 +274,9 @@
       <span class="brand">Salford Theatres Audit</span>
     </div>
   </header>
+  <div class="values" role="note" aria-label="Our values: Care, Appreciate, Inspire">
+    <div class="values-inner"><span class="cai"><span class="cai-c">CARE</span> <span class="cai-a">APPRECIATE</span> <span class="cai-i">INSPIRE</span></span></div>
+  </div>
   <main id="app" class="wrap" aria-live="polite"></main>
   <script>window.API_URL = "https://script.google.com/macros/s/AKfycbwXE50DhI92_vtkaVpbqCkkotXkm-k5p7sf5azqXQWtsXR04QwSZxfpVBe9iEinu4Imjg/exec";</script>
   <script>
@@ -429,6 +449,11 @@
         h('ul', {}, audit.rules.map(function (r) { return h('li', { text: r }); }))
       ]));
     }
+    if (audit.links && audit.links.length) {
+      app.appendChild(h('p', { class: 'links' }, audit.links.map(function (l, i) {
+        return h('span', {}, [i ? ' · ' : null, h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', text: l.label + ' ↗' })]);
+      })));
+    }
     form.appendChild(h('div', { class: 'alert alert-danger hidden', 'data-err': '_form', role: 'alert' }));
 
     var panel = null;
@@ -495,6 +520,7 @@
     }
     if (f.help) wrap.appendChild(h('p', { class: 'help', text: f.help }));
     if (f.range) wrap.appendChild(h('div', { class: 'alert hidden', 'data-range': f.key, role: 'alert' }));
+    if (f.dilution) wrap.appendChild(h('div', { class: 'alert hidden', 'data-dil': f.key, role: 'status' }));
     wrap.appendChild(h('div', { class: 'err hidden', 'data-err': f.key }));
     return wrap;
   }
@@ -571,6 +597,29 @@
     return 'ok';
   }
 
+  // Mirrors dilutionCheck_ / dilutionText_ in Logic.js (the server re-checks on submit).
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function dilutionState(spec, tablets, vals) {
+    var use = vals[spec.choiceKey];
+    var per = spec.perLitre[use];
+    var litres = vals[spec.litresKey];
+    if (per === undefined || !tablets || !litres) return null;
+    var t = Number(String(tablets).replace(',', '.'));
+    var l = Number(String(litres).replace(',', '.'));
+    if (!isFinite(t) || !isFinite(l) || l <= 0) return null;
+    var expected = per * l;
+    var need = Math.round(expected) === expected
+      ? plural(expected, 'tablet', 'tablets') + ' in ' + plural(l, 'litre', 'litres')
+      : plural(per, 'tablet', 'tablets') + ' per litre';
+    var ok = Math.abs(t - expected) < 1e-9;
+    return {
+      ok: ok,
+      text: ok ? 'Right strength for ' + use.toLowerCase() + ': ' + need + '.'
+        : 'Wrong strength: ' + plural(t, 'tablet', 'tablets') + ' in ' + plural(l, 'litre', 'litres') + '. ' +
+          use + ' needs ' + need + '. Make it up again and record the action taken.'
+    };
+  }
+
   function refresh() {
     var vals = computeValues();
     var forced = {};
@@ -584,7 +633,14 @@
         var st = e.visible ? rangeState(f, vals[f.key]) : 'ok';
         box.className = 'alert ' + (st === 'above' ? 'alert-danger' : 'alert-warn') + (st === 'ok' ? ' hidden' : '');
         box.textContent = st === 'above' ? f.aboveMaxMessage : st === 'below' ? f.belowMinMessage : '';
-        if (st !== 'ok' && f.outOfRangeRequires) forced[f.outOfRangeRequires] = true;
+        if (st !== 'ok' && f.outOfRangeRequires) forced[f.outOfRangeRequires] = 'Required — this reading is out of range.';
+      }
+      if (f.dilution) {
+        var dbox = e.el.querySelector('[data-dil]');
+        var d = e.visible ? dilutionState(f.dilution, vals[f.key], vals) : null;
+        dbox.className = 'alert ' + (d && !d.ok ? 'alert-danger' : 'alert-ok') + (d ? '' : ' hidden');
+        dbox.textContent = d ? d.text : '';
+        if (d && !d.ok && f.dilution.requires) forced[f.dilution.requires] = 'Required — the strength is wrong.';
       }
       if (e.visible && f.type === 'check') {
         checksTotal++;
@@ -627,7 +683,7 @@
       if (required && v === '') {
         errs[f.key] = (f.type === 'check' || f.type === 'choice') ? 'Please choose an answer.'
           : f.type === 'acknowledge' ? 'Please tick to confirm.'
-          : current.forced[f.key] && !f.required ? 'Required — this reading is out of range.' : 'This is required.';
+          : current.forced[f.key] && !f.required ? current.forced[f.key] : 'This is required.';
       } else if (f.type === 'date' && v && BOOT.today && v > BOOT.today) {
         errs[f.key] = 'Date cannot be in the future.';
       }
